@@ -17,6 +17,16 @@
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
+
+      /* 카테고리 고유 색상 */
+      --cat-start: #2563eb;
+      --cat-start-bg: #eff6ff;
+      --cat-drive: #0d9488;
+      --cat-drive-bg: #f0fdfa;
+      --cat-stop: #d97706;
+      --cat-stop-bg: #fffbeb;
+      --cat-safety: #dc2626;
+      --cat-safety-bg: #fef2f2;
     }
 
     * {
@@ -33,7 +43,7 @@
       padding-bottom: 92px;
     }
 
-    /* 상단 고정 헤더 + 필터 바 */
+    /* 상단 고정 헤더 + 필터 탭 */
     .sticky-top {
       position: sticky;
       top: 0;
@@ -71,7 +81,6 @@
       background: #334155;
     }
 
-    /* 가로 스크롤 카테고리 탭 */
     .filter-tabs {
       display: flex;
       gap: 6px;
@@ -83,14 +92,24 @@
 
     .tab-btn {
       flex: 0 0 auto;
-      border: 1px solid rgba(255,255,255,0.25);
-      background: rgba(255,255,255,0.1);
+      border: 1.5px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.08);
       color: #e2e8f0;
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 0.8rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tab-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
     }
 
     .tab-btn.active {
@@ -99,13 +118,18 @@
       border-color: #fff;
     }
 
+    .tab-btn[data-cat="start"].active { color: var(--cat-start); }
+    .tab-btn[data-cat="drive"].active { color: var(--cat-drive); }
+    .tab-btn[data-cat="stop"].active { color: var(--cat-stop); }
+    .tab-btn[data-cat="safety"].active { color: var(--cat-safety); }
+    .tab-btn[data-cat="violated"].active { color: var(--danger); }
+
     .container {
       max-width: 600px;
       margin: 0 auto;
       padding: 12px;
     }
 
-    /* 기본 정보 카드 */
     .card {
       background: var(--card);
       border-radius: 14px;
@@ -155,7 +179,24 @@
       background: #fff;
     }
 
-    /* 평가 항목 리스트 */
+    /* 카테고리 구분 라벨 */
+    .cat-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin: 10px 2px 4px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      width: fit-content;
+    }
+    .cat-header.start { color: var(--cat-start); background: var(--cat-start-bg); }
+    .cat-header.drive { color: var(--cat-drive); background: var(--cat-drive-bg); }
+    .cat-header.stop { color: var(--cat-stop); background: var(--cat-stop-bg); }
+    .cat-header.safety { color: var(--cat-safety); background: var(--cat-safety-bg); }
+
+    /* 평가 항목 카드 (버튼처럼 눌림) */
     .items-list {
       display: flex;
       flex-direction: column;
@@ -165,31 +206,46 @@
     .item-card {
       background: var(--card);
       border: 1.5px solid var(--border);
+      border-left-width: 6px;
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 10px 10px 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      transition: border-color 0.15s, background 0.15s;
+      gap: 8px;
+      transition: transform 0.08s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
       user-select: none;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
+
+    .item-card:active {
+      transform: scale(0.985);
+      background: #f8fafc;
+    }
+
+    .item-card.cat-start { border-left-color: var(--cat-start); }
+    .item-card.cat-drive { border-left-color: var(--cat-drive); }
+    .item-card.cat-stop { border-left-color: var(--cat-stop); }
+    .item-card.cat-safety { border-left-color: var(--cat-safety); }
 
     .item-card.violated {
       background: var(--danger-bg);
       border-color: var(--danger-border);
+      border-left-color: var(--danger);
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.12);
     }
 
     .item-left {
       flex: 1;
       min-width: 0;
-      cursor: pointer;
     }
 
     .item-header {
       display: flex;
       align-items: center;
-      gap: 6px;
+      flex-wrap: wrap;
+      gap: 5px;
       margin-bottom: 3px;
     }
 
@@ -201,19 +257,18 @@
       height: 20px;
       padding: 0 5px;
       border-radius: 6px;
-      background: #e2e8f0;
-      color: #334155;
+      color: #fff;
       font-size: 0.72rem;
       font-weight: 800;
     }
-
-    .item-card.violated .item-num {
-      background: var(--danger);
-      color: #fff;
-    }
+    .cat-start .item-num { background: var(--cat-start); }
+    .cat-drive .item-num { background: var(--cat-drive); }
+    .cat-stop .item-num { background: var(--cat-stop); }
+    .cat-safety .item-num { background: var(--cat-safety); }
+    .item-card.violated .item-num { background: var(--danger); }
 
     .item-badge {
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
       padding: 1px 6px;
       border-radius: 5px;
@@ -240,28 +295,28 @@
     }
 
     .item-sub {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
       margin-top: 2px;
       line-height: 1.25;
       word-break: keep-all;
     }
 
-    /* 카운터 버튼 */
+    /* 카운터 + 직접 숫자 입력 */
     .counter-box {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
     .cnt-btn {
-      width: 38px;
+      width: 34px;
       height: 38px;
-      border-radius: 10px;
+      border-radius: 9px;
       border: none;
-      font-size: 1.25rem;
-      font-weight: 700;
+      font-size: 1.2rem;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -277,20 +332,36 @@
       background: var(--primary);
       color: #fff;
     }
+    .cat-drive .cnt-plus { background: var(--cat-drive); }
+    .cat-stop .cnt-plus { background: var(--cat-stop); }
+    .cat-safety .cnt-plus { background: var(--cat-safety); }
+    .violated .cnt-plus { background: var(--danger); }
 
-    .cnt-plus:active {
-      transform: scale(0.92);
-    }
-
-    .cnt-val {
-      min-width: 24px;
+    .cnt-input {
+      width: 40px;
+      height: 38px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      background: #fff;
       text-align: center;
-      font-size: 1.08rem;
+      font-size: 1rem;
       font-weight: 800;
       color: var(--text);
+      outline: none;
+      padding: 0;
+      -moz-appearance: textfield;
     }
-
-    .violated .cnt-val {
+    .cnt-input::-webkit-outer-spin-button,
+    .cnt-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .cnt-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+    }
+    .violated .cnt-input {
+      border-color: var(--danger-border);
       color: var(--danger);
     }
 
@@ -401,7 +472,6 @@
       cursor: not-allowed;
     }
 
-    /* 토스트 알림 */
     .toast {
       position: fixed;
       bottom: 84px;
@@ -427,30 +497,28 @@
 </head>
 <body>
 
-  <!-- 상단 고정 영역 -->
   <div class="sticky-top">
     <div class="header-row">
       <div class="header-title">버스 정속주행 관찰평가</div>
       <div class="score-pill zero" id="totalBadge">
-        <span id="totalCountText">0건</span> · <span id="totalScoreText">0점</span>
+        <span id="totalCountText">0항목</span> · <span id="totalScoreText">0점</span>
       </div>
     </div>
     <div class="filter-tabs" id="filterTabs">
       <button class="tab-btn active" data-cat="all">전체 (18)</button>
       <button class="tab-btn" data-cat="violated" id="violatedTab">위반만 (0)</button>
-      <button class="tab-btn" data-cat="start">출발·기본</button>
-      <button class="tab-btn" data-cat="drive">주행·조작</button>
-      <button class="tab-btn" data-cat="stop">정류장·문</button>
-      <button class="tab-btn" data-cat="safety">중대안전</button>
+      <button class="tab-btn" data-cat="start"><span class="tab-dot" style="background:var(--cat-start);"></span>출발·기본</button>
+      <button class="tab-btn" data-cat="drive"><span class="tab-dot" style="background:var(--cat-drive);"></span>주행·조작</button>
+      <button class="tab-btn" data-cat="stop"><span class="tab-dot" style="background:var(--cat-stop);"></span>정류장·문</button>
+      <button class="tab-btn" data-cat="safety"><span class="tab-dot" style="background:var(--cat-safety);"></span>중대안전</button>
     </div>
   </div>
 
   <div class="container">
-    <!-- 교육생 정보 입력 (기수 / 번호만) -->
     <div class="card">
       <div class="section-title">
         <span>교육생 정보</span>
-        <span style="font-weight:500;">평가일시는 저장 시 자동 기록</span>
+        <span style="font-weight:500;">항목 터치 시 +1 / 숫자 직접 입력 가능</span>
       </div>
       <div class="info-grid">
         <div class="field">
@@ -464,10 +532,8 @@
       </div>
     </div>
 
-    <!-- 평가 항목 영역 -->
     <div class="items-list" id="itemsContainer"></div>
 
-    <!-- 교수의견 / 특이사항 -->
     <div class="card" style="margin-top: 12px;">
       <div class="section-title">
         <span>교수의견 / 기타특이사항</span>
@@ -488,7 +554,6 @@
     </div>
   </div>
 
-  <!-- 하단 고정 바 -->
   <div class="bottom-bar">
     <div class="bar-inner">
       <button class="btn-reset" onclick="resetForm()">초기화</button>
@@ -502,24 +567,34 @@
     // ★★★ Google Apps Script 웹 앱 URL을 아래에 입력하세요 ★★★
     const GOOGLE_SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL";
 
-    // 변경된 18개 평가 항목 (4, 8, 10번 삭제 / 11번 3개 분리 / 올바른 운전자세·안전띠 1회 체크)
+    const categoryMeta = {
+      start: "출발·기본",
+      drive: "주행·조작",
+      stop: "정류장·문",
+      safety: "중대안전"
+    };
+
+    // 1번 올바른 운전자세 / 2번 안전띠 미착용 순으로 재배치된 18개 항목
     const evaluationItems = [
-      { id: 1, title: "주차브레이크 사용 부적절", sub: "미사용, 미해제 등", point: 2, type: "count", cat: "start" },
-      { id: 2, title: "올바른 운전자세", sub: "1회 체크 항목", point: 2, type: "once", cat: "start" },
-      { id: 3, title: "시동관련", sub: "꺼짐, 시동불가", point: 2, type: "count", cat: "start" },
-      { id: 4, title: "변속부적절", sub: "진동, 저속, 높은 엔진회전수, 반클러치 등", point: 2, type: "count", cat: "drive" },
-      { id: 5, title: "제동미숙", sub: "차량밀림, 클러치먼저, 중립주행, 제동충격 등", point: 2, type: "count", cat: "drive" },
-      { id: 6, title: "안전확인", sub: "시선처리, 주변 안전거리, 트래픽콘 충돌 등", point: 2, type: "count", cat: "drive" },
-      { id: 7, title: "주행 중 후진", sub: "후진기어 체결", point: 5, type: "count", cat: "safety" },
-      { id: 8, title: "개문발차, 개문정차", sub: "문 열린 상태로 출발·정차", point: 5, type: "count", cat: "stop" },
-      { id: 9, title: "미정차", sub: "정류장 미정차", point: 5, type: "count", cat: "stop" },
-      { id: 10, title: "문 작동 방법 미흡", sub: "전·중문 중 하나만 사용", point: 5, type: "count", cat: "stop" },
-      { id: 11, title: "정류장 원거리 / 근접 정차", sub: "정차 라인 내 주차", point: 1, type: "count", cat: "stop" },
-      { id: 12, title: "방향지시등 사용 부적절", sub: "미사용, 미해제, 늦게 켬, 빨리 끔 등", point: 2, type: "count", cat: "drive" },
-      { id: 13, title: "차로유지 미숙", sub: "잦은 좌우조향, 직진 중 차선침범 등", point: 2, type: "count", cat: "drive" },
-      { id: 14, title: "연석 충돌", sub: "타이어·차체 연석 접촉", point: 5, type: "count", cat: "safety" },
-      { id: 15, title: "일시정지위반", sub: "일시정지 구역 미준수", point: 2, type: "count", cat: "safety" },
-      { id: 16, title: "안전띠 미착용", sub: "늦게 착용 포함 (1회 체크 항목)", point: 5, type: "once", cat: "start" },
+      { id: 1, title: "올바른 운전자세", sub: "1회 체크 항목", point: 2, type: "once", cat: "start" },
+      { id: 2, title: "안전띠 미착용", sub: "늦게 착용 포함 (1회 체크 항목)", point: 5, type: "once", cat: "start" },
+      { id: 3, title: "주차브레이크 사용 부적절", sub: "미사용, 미해제 등", point: 2, type: "count", cat: "start" },
+      { id: 4, title: "시동관련", sub: "꺼짐, 시동불가", point: 2, type: "count", cat: "start" },
+
+      { id: 5, title: "변속부적절", sub: "진동, 저속, 높은 엔진회전수, 반클러치 등", point: 2, type: "count", cat: "drive" },
+      { id: 6, title: "제동미숙", sub: "차량밀림, 클러치먼저, 중립주행, 제동충격 등", point: 2, type: "count", cat: "drive" },
+      { id: 7, title: "안전확인", sub: "시선처리, 주변 안전거리, 트래픽콘 충돌 등", point: 2, type: "count", cat: "drive" },
+      { id: 8, title: "방향지시등 사용 부적절", sub: "미사용, 미해제, 늦게 켬, 빨리 끔 등", point: 2, type: "count", cat: "drive" },
+      { id: 9, title: "차로유지 미숙", sub: "잦은 좌우조향, 직진 중 차선침범 등", point: 2, type: "count", cat: "drive" },
+
+      { id: 10, title: "개문발차, 개문정차", sub: "문 열린 상태로 출발·정차", point: 5, type: "count", cat: "stop" },
+      { id: 11, title: "미정차", sub: "정류장 미정차", point: 5, type: "count", cat: "stop" },
+      { id: 12, title: "문 작동 방법 미흡", sub: "전·중문 중 하나만 사용", point: 5, type: "count", cat: "stop" },
+      { id: 13, title: "정류장 원거리 / 근접 정차", sub: "정차 라인 내 주차", point: 1, type: "count", cat: "stop" },
+
+      { id: 14, title: "주행 중 후진", sub: "후진기어 체결", point: 5, type: "count", cat: "safety" },
+      { id: 15, title: "연석 충돌", sub: "타이어·차체 연석 접촉", point: 5, type: "count", cat: "safety" },
+      { id: 16, title: "일시정지위반", sub: "일시정지 구역 미준수", point: 2, type: "count", cat: "safety" },
       { id: 17, title: "한 손 핸들 조작", sub: "주행 중 한 손 조향", point: 5, type: "count", cat: "safety" },
       { id: 18, title: "중앙선 침범", sub: "중앙선 접촉·월선", point: 5, type: "count", cat: "safety" }
     ];
@@ -539,6 +614,27 @@
       setTimeout(() => el.classList.remove("show"), 1800);
     }
 
+    function syncCardUI(id) {
+      const card = document.getElementById(`card-${id}`);
+      if (!card) return;
+      const val = counts[id];
+      const item = evaluationItems.find(x => x.id === id);
+      card.classList.toggle("violated", val > 0);
+
+      if (item.type === "once") {
+        const btn = card.querySelector(".toggle-btn");
+        if (btn) {
+          btn.classList.toggle("on", val > 0);
+          btn.textContent = val > 0 ? "위반 체크됨" : "체크";
+        }
+      } else {
+        const input = card.querySelector(".cnt-input");
+        if (input && document.activeElement !== input) {
+          input.value = val;
+        }
+      }
+    }
+
     function renderItems() {
       const container = document.getElementById("itemsContainer");
       container.innerHTML = "";
@@ -554,29 +650,47 @@
         return;
       }
 
+      let lastCat = "";
       filtered.forEach(item => {
+        // 전체 보기일 때 카테고리 색상 라벨 표시
+        if (currentFilter === "all" && item.cat !== lastCat) {
+          lastCat = item.cat;
+          const header = document.createElement("div");
+          header.className = `cat-header ${item.cat}`;
+          header.textContent = categoryMeta[item.cat];
+          container.appendChild(header);
+        }
+
         const val = counts[item.id];
         const card = document.createElement("div");
-        card.className = `item-card ${val > 0 ? "violated" : ""}`;
+        card.className = `item-card cat-${item.cat} ${val > 0 ? "violated" : ""}`;
         card.id = `card-${item.id}`;
+
+        // 카드 아무 곳이나 클릭하면 +1 (1회 체크 항목은 토글)
+        card.addEventListener("click", () => {
+          if (item.type === "once") {
+            toggleOnce(item.id);
+          } else {
+            changeCount(item.id, 1);
+          }
+        });
 
         const badgeClass = item.point >= 5 ? "item-badge p5" : "item-badge";
         const onceBadge = item.type === "once" ? `<span class="item-badge once">1회 체크</span>` : "";
 
         const controlHtml = item.type === "once"
-          ? `<button class="toggle-btn ${val > 0 ? "on" : ""}" onclick="toggleOnce(${item.id})">${val > 0 ? "위반 체크됨" : "체크"}</button>`
-          : `<div class="counter-box">
-               <button class="cnt-btn cnt-minus" onclick="changeCount(${item.id}, -1)">-</button>
-               <span class="cnt-val">${val}</span>
-               <button class="cnt-btn cnt-plus" onclick="changeCount(${item.id}, 1)">+</button>
+          ? `<button type="button" class="toggle-btn ${val > 0 ? "on" : ""}" onclick="event.stopPropagation(); toggleOnce(${item.id});">${val > 0 ? "위반 체크됨" : "체크"}</button>`
+          : `<div class="counter-box" onclick="event.stopPropagation();">
+               <button type="button" class="cnt-btn cnt-minus" onclick="changeCount(${item.id}, -1)">-</button>
+               <input type="number" class="cnt-input" min="0" inputmode="numeric" value="${val}"
+                 onfocus="this.select()"
+                 oninput="setDirectCount(${item.id}, this.value)"
+                 onblur="if(this.value==='') this.value=0;">
+               <button type="button" class="cnt-btn cnt-plus" onclick="changeCount(${item.id}, 1)">+</button>
              </div>`;
 
-        const leftClickAttr = item.type === "once"
-          ? `onclick="toggleOnce(${item.id})"`
-          : `onclick="changeCount(${item.id}, 1)"`;
-
         card.innerHTML = `
-          <div class="item-left" ${leftClickAttr}>
+          <div class="item-left">
             <div class="item-header">
               <span class="item-num">${item.id}</span>
               <span class="${badgeClass}">-${item.point}점${item.type === "count" ? "/회" : ""}</span>
@@ -592,19 +706,35 @@
     }
 
     function changeCount(id, delta) {
-      const next = counts[id] + delta;
-      if (next < 0) return;
+      const next = Math.max(0, (counts[id] || 0) + delta);
       counts[id] = next;
       buzz(delta > 0 ? 18 : 10);
       updateSummary();
-      renderItems();
+      if (currentFilter === "violated" && next === 0) {
+        renderItems();
+      } else {
+        syncCardUI(id);
+      }
+    }
+
+    function setDirectCount(id, rawValue) {
+      const parsed = parseInt(rawValue, 10);
+      const next = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+      counts[id] = next;
+      updateSummary();
+      const card = document.getElementById(`card-${id}`);
+      if (card) card.classList.toggle("violated", next > 0);
     }
 
     function toggleOnce(id) {
       counts[id] = counts[id] === 1 ? 0 : 1;
       buzz(22);
       updateSummary();
-      renderItems();
+      if (currentFilter === "violated" && counts[id] === 0) {
+        renderItems();
+      } else {
+        syncCardUI(id);
+      }
     }
 
     function updateSummary() {
@@ -624,7 +754,6 @@
       return totalScore;
     }
 
-    // 필터 탭 이벤트
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -634,7 +763,6 @@
       });
     });
 
-    // 교수의견 칩 토글
     document.querySelectorAll(".chip").forEach(chip => {
       chip.addEventListener("click", () => {
         chip.classList.toggle("selected");
@@ -696,7 +824,7 @@
           body: JSON.stringify(payload)
         });
         showToast("구글 시트에 저장되었습니다!");
-        resetForm(false); // 연속 평가를 위해 교육기수는 유지하고 번호·항목만 초기화
+        resetForm(false);
       } catch (err) {
         alert("저장 오류: " + err.message);
       } finally {
@@ -714,9 +842,9 @@
 
 ---
 
-### 2. 수정된 Google Apps Script 코드 (`doPost`)
+### 2. Google Apps Script 코드 (`doPost` — 구글 시트에만 붙여넣기)
 
-항목 개수와 입력 필드가 바뀌었으므로 스프레드시트 Apps Script 코드도 아래 내용으로 교체한 뒤 **새 버전으로 배포**(배포 > 배포 관리 > 연필 아이콘 > 버전: **새 버전** > 배포)해주세요.
+바뀐 번호(1번 올바른 운전자세, 2번 안전띠 미착용~)에 맞춰 헤더 순서도 수정했습니다. 구글 스프레드시트 **확장 프로그램 > Apps Script**에서 코드를 교체하고 **새 버전으로 배포**하세요.
 
 ```javascript
 function doPost(e) {
@@ -726,10 +854,10 @@ function doPost(e) {
   if (sheet.getLastRow() === 0) {
     const headers = [
       "저장일시", "교육기수", "교육생번호", "총감점",
-      "1)주차브레이크", "2)올바른운전자세(1회)", "3)시동관련", "4)변속부적절",
-      "5)제동미숙", "6)안전확인", "7)주행중후진", "8)개문발차·개문정차",
-      "9)미정차", "10)문작동방법미흡", "11)정류장원거리·근접정차", "12)방향지시등",
-      "13)차로유지미숙", "14)연석충돌", "15)일시정지위반", "16)안전띠미착용(1회)",
+      "1)올바른운전자세(1회)", "2)안전띠미착용(1회)", "3)주차브레이크", "4)시동관련",
+      "5)변속부적절", "6)제동미숙", "7)안전확인", "8)방향지시등",
+      "9)차로유지미숙", "10)개문발차·개문정차", "11)미정차", "12)문작동방법미흡",
+      "13)정류장원거리·근접정차", "14)주행중후진", "15)연석충돌", "16)일시정지위반",
       "17)한손핸들조작", "18)중앙선침범", "교수의견/특이사항"
     ];
     sheet.appendRow(headers);
@@ -749,5 +877,3 @@ function doPost(e) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 ```[cite: 3]
-
-※ 참고: 기존에 이미 시트에 헤더 행이 만들어져 있다면 **1행(헤더)**을 삭제하거나 **새 시트 탭**에서 테스트해야 새 항목 열이 정확히 맞춰집니다. 연속으로 여러 교육생을 평가할 때 편하도록 저장 후 **교육기수는 유지되고 교육생 번호와 체크 항목만 초기화**되게 설정해 두었습니다.
