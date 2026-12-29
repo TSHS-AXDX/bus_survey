@@ -166,12 +166,18 @@
       width: 100%;
       border: 1.5px solid var(--border);
       border-radius: 10px;
-      padding: 11px 12px;
-      font-size: 1rem;
+      padding: 10px 12px;
+      font-size: 0.95rem;
       font-weight: 600;
       color: var(--text);
       background: #f8fafc;
       outline: none;
+    }
+
+    .field textarea {
+      font-weight: 500;
+      font-size: 0.9rem;
+      resize: vertical;
     }
 
     .field input:focus, .field textarea:focus {
@@ -196,7 +202,7 @@
     .cat-header.stop { color: var(--cat-stop); background: var(--cat-stop-bg); }
     .cat-header.safety { color: var(--cat-safety); background: var(--cat-safety-bg); }
 
-    /* 평가 항목 카드 (버튼처럼 눌림) */
+    /* 평가 항목 카드 */
     .items-list {
       display: flex;
       flex-direction: column;
@@ -284,6 +290,11 @@
     .item-badge.once {
       background: #ede9fe;
       color: #6d28d9;
+    }
+
+    .item-badge.shared {
+      background: #e0f2fe;
+      color: #0369a1;
     }
 
     .item-title {
@@ -395,29 +406,89 @@
       border: 1px dashed #cbd5e1;
     }
 
-    /* 교수의견 칩 */
+    /* 카테고리별 교수의견 카드 */
+    .opinion-section-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #334155;
+      margin: 18px 2px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .opinion-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-top-width: 4px;
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .opinion-card.start { border-top-color: var(--cat-start); }
+    .opinion-card.drive { border-top-color: var(--cat-drive); }
+    .opinion-card.stop { border-top-color: var(--cat-stop); }
+    .opinion-card.safety { border-top-color: var(--cat-safety); }
+
+    .opinion-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .opinion-card-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+    .opinion-card.start .opinion-card-title { color: var(--cat-start); }
+    .opinion-card.drive .opinion-card-title { color: var(--cat-drive); }
+    .opinion-card.stop .opinion-card-title { color: var(--cat-stop); }
+    .opinion-card.safety .opinion-card-title { color: var(--cat-safety); }
+
+    .opinion-hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
     .chip-wrap {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
-      margin-bottom: 12px;
+      gap: 6px;
+      margin-bottom: 10px;
     }
 
     .chip {
-      padding: 8px 11px;
+      padding: 7px 10px;
       border-radius: 999px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       color: #334155;
-      font-size: 0.82rem;
+      font-size: 0.79rem;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .chip.selected {
-      background: #dbeafe;
-      border-color: var(--primary);
-      color: #1e40af;
+    .opinion-card.start .chip.selected {
+      background: var(--cat-start-bg);
+      border-color: var(--cat-start);
+      color: var(--cat-start);
+    }
+    .opinion-card.drive .chip.selected {
+      background: var(--cat-drive-bg);
+      border-color: var(--cat-drive);
+      color: var(--cat-drive);
+    }
+    .opinion-card.stop .chip.selected {
+      background: var(--cat-stop-bg);
+      border-color: var(--cat-stop);
+      color: var(--cat-stop);
+    }
+    .opinion-card.safety .chip.selected {
+      background: var(--cat-safety-bg);
+      border-color: var(--cat-safety);
+      color: var(--cat-safety);
     }
 
     /* 하단 고정 저장 바 */
@@ -534,24 +605,12 @@
 
     <div class="items-list" id="itemsContainer"></div>
 
-    <div class="card" style="margin-top: 12px;">
-      <div class="section-title">
-        <span>교수의견 / 기타특이사항</span>
-        <span>중복 선택 가능</span>
-      </div>
-      <div class="chip-wrap" id="opinionChips">
-        <div class="chip" data-text="전반적으로 양호함">전반적으로 양호함</div>
-        <div class="chip" data-text="정류장 정차 및 개문/폐문 절차 숙지 필요">정류장·문 절차 숙지</div>
-        <div class="chip" data-text="교차로 및 사각지대 시선처리 보완 필요">시선처리 보완 필요</div>
-        <div class="chip" data-text="차로 유지 및 핸들 조작 안정화 필요">차로유지·핸들 보완</div>
-        <div class="chip" data-text="변속 및 제동 조작 연습 필요">변속·제동 연습 필요</div>
-        <div class="chip" data-text="반복 연습 및 재평가 권장">재평가 권장</div>
-      </div>
-      <div class="field">
-        <label for="customOpinion">직접 입력</label>
-        <textarea id="customOpinion" rows="2" placeholder="특별한 사항이 있다면 입력하세요."></textarea>
-      </div>
+    <!-- 카테고리별 교수의견 4개 영역 -->
+    <div class="opinion-section-title">
+      <span>카테고리별 교수의견</span>
+      <span style="font-weight:500; font-size:0.74rem; color:var(--muted);">중복 선택 + 직접 입력 가능</span>
     </div>
+    <div id="opinionsContainer"></div>
   </div>
 
   <div class="bottom-bar">
@@ -567,6 +626,7 @@
     // ★★★ Google Apps Script 웹 앱 URL을 아래에 입력하세요 ★★★
     const GOOGLE_SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL";
 
+    const categoryOrder = ["start", "drive", "stop", "safety"];
     const categoryMeta = {
       start: "출발·기본",
       drive: "주행·조작",
@@ -574,33 +634,77 @@
       safety: "중대안전"
     };
 
-    // 1번 올바른 운전자세 / 2번 안전띠 미착용 순으로 재배치된 18개 항목
+    // 카테고리별 교수의견 후보 문구
+    const opinionTemplates = {
+      start: [
+        "출발 전 준비 및 기본자세 양호",
+        "올바른 운전자세 및 미러·시트 조정 필요",
+        "안전띠 착용 시점 및 습관 개선 필요",
+        "출발·정차 시 주차브레이크 체결/해제 확인 필요",
+        "시동 조작 및 클러치 감각 보완 필요"
+      ],
+      drive: [
+        "전반적인 주행·조작 안정적임",
+        "변속 타이밍 및 반클러치 사용 개선 필요",
+        "부드러운 제동 및 정차 시 차량밀림 방지 필요",
+        "교차로·사각지대 시선처리 보완 필요",
+        "방향지시등 조기 점등 및 해제 확인 필요",
+        "차로 중앙 유지 및 부드러운 조향 연습 필요"
+      ],
+      stop: [
+        "정류장 진입·정차 및 문 개폐 절차 양호",
+        "개문발차·개문정차 주의(완전 정차 후 개문)",
+        "정류장 미정차 주의 및 정차 위치 사전 확인",
+        "전·중문 동시/올바른 문 작동 절차 숙지 필요",
+        "정차 라인 내 정밀 정차 연습 필요",
+        "정류장 진입·이탈 시 방향지시등/주차브레이크 확인"
+      ],
+      safety: [
+        "중대 안전수칙 준수 상태 양호",
+        "주행 중 오조작(후진기어 체결 등) 각별히 주의",
+        "회전 반경 확보로 연석 충돌 방지 필요",
+        "일시정지 구간 완전 정지 후 서행 출발 필요",
+        "양손 핸들 파지 및 안정적 조향 습관 필요",
+        "중앙선 침범 주의 및 안전거리 확보 필요"
+      ]
+    };
+
+    // 18개 평가 항목 (cat: 대표 카테고리 / cats: 표시될 모든 카테고리)
     const evaluationItems = [
-      { id: 1, title: "올바른 운전자세", sub: "1회 체크 항목", point: 2, type: "once", cat: "start" },
-      { id: 2, title: "안전띠 미착용", sub: "늦게 착용 포함 (1회 체크 항목)", point: 5, type: "once", cat: "start" },
-      { id: 3, title: "주차브레이크 사용 부적절", sub: "미사용, 미해제 등", point: 2, type: "count", cat: "start" },
-      { id: 4, title: "시동관련", sub: "꺼짐, 시동불가", point: 2, type: "count", cat: "start" },
+      { id: 1, title: "올바른 운전자세", sub: "1회 체크 항목", point: 2, type: "once", cat: "start", cats: ["start"] },
+      { id: 2, title: "안전띠 미착용", sub: "늦게 착용 포함 (1회 체크 항목)", point: 5, type: "once", cat: "start", cats: ["start"] },
+      { id: 3, title: "주차브레이크 사용 부적절", sub: "미사용, 미해제 등 (출발·정류장 공통)", point: 2, type: "count", cat: "start", cats: ["start", "stop"] },
+      { id: 4, title: "시동관련", sub: "꺼짐, 시동불가", point: 2, type: "count", cat: "start", cats: ["start"] },
 
-      { id: 5, title: "변속부적절", sub: "진동, 저속, 높은 엔진회전수, 반클러치 등", point: 2, type: "count", cat: "drive" },
-      { id: 6, title: "제동미숙", sub: "차량밀림, 클러치먼저, 중립주행, 제동충격 등", point: 2, type: "count", cat: "drive" },
-      { id: 7, title: "안전확인", sub: "시선처리, 주변 안전거리, 트래픽콘 충돌 등", point: 2, type: "count", cat: "drive" },
-      { id: 8, title: "방향지시등 사용 부적절", sub: "미사용, 미해제, 늦게 켬, 빨리 끔 등", point: 2, type: "count", cat: "drive" },
-      { id: 9, title: "차로유지 미숙", sub: "잦은 좌우조향, 직진 중 차선침범 등", point: 2, type: "count", cat: "drive" },
+      { id: 5, title: "변속부적절", sub: "진동, 저속, 높은 엔진회전수, 반클러치 등", point: 2, type: "count", cat: "drive", cats: ["drive"] },
+      { id: 6, title: "제동미숙", sub: "차량밀림, 클러치먼저, 중립주행, 제동충격 등", point: 2, type: "count", cat: "drive", cats: ["drive"] },
+      { id: 7, title: "안전확인", sub: "시선처리, 주변 안전거리, 트래픽콘 충돌 등", point: 2, type: "count", cat: "drive", cats: ["drive"] },
+      { id: 8, title: "방향지시등 사용 부적절", sub: "미사용, 미해제, 늦게 켬, 빨리 끔 등 (주행·정류장 공통)", point: 2, type: "count", cat: "drive", cats: ["drive", "stop"] },
+      { id: 9, title: "차로유지 미숙", sub: "잦은 좌우조향, 직진 중 차선침범 등", point: 2, type: "count", cat: "drive", cats: ["drive"] },
 
-      { id: 10, title: "개문발차, 개문정차", sub: "문 열린 상태로 출발·정차", point: 5, type: "count", cat: "stop" },
-      { id: 11, title: "미정차", sub: "정류장 미정차", point: 5, type: "count", cat: "stop" },
-      { id: 12, title: "문 작동 방법 미흡", sub: "전·중문 중 하나만 사용", point: 5, type: "count", cat: "stop" },
-      { id: 13, title: "정류장 원거리 / 근접 정차", sub: "정차 라인 내 주차", point: 1, type: "count", cat: "stop" },
+      { id: 10, title: "개문발차, 개문정차", sub: "문 열린 상태로 출발·정차", point: 5, type: "count", cat: "stop", cats: ["stop"] },
+      { id: 11, title: "미정차", sub: "정류장 미정차", point: 5, type: "count", cat: "stop", cats: ["stop"] },
+      { id: 12, title: "문 작동 방법 미흡", sub: "전·중문 중 하나만 사용", point: 5, type: "count", cat: "stop", cats: ["stop"] },
+      { id: 13, title: "정류장 원거리 / 근접 정차", sub: "정차 라인 내 주차", point: 1, type: "count", cat: "stop", cats: ["stop"] },
 
-      { id: 14, title: "주행 중 후진", sub: "후진기어 체결", point: 5, type: "count", cat: "safety" },
-      { id: 15, title: "연석 충돌", sub: "타이어·차체 연석 접촉", point: 5, type: "count", cat: "safety" },
-      { id: 16, title: "일시정지위반", sub: "일시정지 구역 미준수", point: 2, type: "count", cat: "safety" },
-      { id: 17, title: "한 손 핸들 조작", sub: "주행 중 한 손 조향", point: 5, type: "count", cat: "safety" },
-      { id: 18, title: "중앙선 침범", sub: "중앙선 접촉·월선", point: 5, type: "count", cat: "safety" }
+      { id: 14, title: "주행 중 후진", sub: "후진기어 체결", point: 5, type: "count", cat: "safety", cats: ["safety"] },
+      { id: 15, title: "연석 충돌", sub: "타이어·차체 연석 접촉", point: 5, type: "count", cat: "safety", cats: ["safety"] },
+      { id: 16, title: "일시정지위반", sub: "일시정지 구역 미준수", point: 2, type: "count", cat: "safety", cats: ["safety"] },
+      { id: 17, title: "한 손 핸들 조작", sub: "주행 중 한 손 조향", point: 5, type: "count", cat: "safety", cats: ["safety"] },
+      { id: 18, title: "중앙선 침범", sub: "중앙선 접촉·월선", point: 5, type: "count", cat: "safety", cats: ["safety"] }
     ];
 
     const counts = {};
     evaluationItems.forEach(item => counts[item.id] = 0);
+
+    // 카테고리별 교수의견 상태 (선택된 칩 Set + 직접 입력 텍스트)
+    const opinionState = {
+      start: { chips: new Set(), custom: "" },
+      drive: { chips: new Set(), custom: "" },
+      stop: { chips: new Set(), custom: "" },
+      safety: { chips: new Set(), custom: "" }
+    };
+
     let currentFilter = "all";
 
     function buzz(ms = 18) {
@@ -642,7 +746,7 @@
       const filtered = evaluationItems.filter(item => {
         if (currentFilter === "all") return true;
         if (currentFilter === "violated") return counts[item.id] > 0;
-        return item.cat === currentFilter;
+        return item.cats.includes(currentFilter);
       });
 
       if (filtered.length === 0) {
@@ -652,7 +756,6 @@
 
       let lastCat = "";
       filtered.forEach(item => {
-        // 전체 보기일 때 카테고리 색상 라벨 표시
         if (currentFilter === "all" && item.cat !== lastCat) {
           lastCat = item.cat;
           const header = document.createElement("div");
@@ -661,12 +764,14 @@
           container.appendChild(header);
         }
 
+        const displayCat = (currentFilter !== "all" && currentFilter !== "violated") ? currentFilter : item.cat;
+        const isSharedInThisTab = item.cats.length > 1 && displayCat !== item.cat;
+
         const val = counts[item.id];
         const card = document.createElement("div");
-        card.className = `item-card cat-${item.cat} ${val > 0 ? "violated" : ""}`;
+        card.className = `item-card cat-${displayCat} ${val > 0 ? "violated" : ""}`;
         card.id = `card-${item.id}`;
 
-        // 카드 아무 곳이나 클릭하면 +1 (1회 체크 항목은 토글)
         card.addEventListener("click", () => {
           if (item.type === "once") {
             toggleOnce(item.id);
@@ -677,6 +782,9 @@
 
         const badgeClass = item.point >= 5 ? "item-badge p5" : "item-badge";
         const onceBadge = item.type === "once" ? `<span class="item-badge once">1회 체크</span>` : "";
+        const sharedBadge = item.cats.length > 1
+          ? `<span class="item-badge shared">${isSharedInThisTab ? "공통 누적" : "정류장 연동"}</span>`
+          : "";
 
         const controlHtml = item.type === "once"
           ? `<button type="button" class="toggle-btn ${val > 0 ? "on" : ""}" onclick="event.stopPropagation(); toggleOnce(${item.id});">${val > 0 ? "위반 체크됨" : "체크"}</button>`
@@ -695,12 +803,62 @@
               <span class="item-num">${item.id}</span>
               <span class="${badgeClass}">-${item.point}점${item.type === "count" ? "/회" : ""}</span>
               ${onceBadge}
+              ${sharedBadge}
             </div>
             <div class="item-title">${item.title}</div>
             <div class="item-sub">${item.sub}</div>
           </div>
           ${controlHtml}
         `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderOpinions() {
+      const container = document.getElementById("opinionsContainer");
+      container.innerHTML = "";
+
+      const catsToShow = (currentFilter === "all" || currentFilter === "violated")
+        ? categoryOrder
+        : [currentFilter];
+
+      catsToShow.forEach(cat => {
+        const card = document.createElement("div");
+        card.className = `opinion-card ${cat}`;
+
+        const chipsHtml = opinionTemplates[cat].map(text => {
+          const isSelected = opinionState[cat].chips.has(text);
+          return `<div class="chip ${isSelected ? "selected" : ""}" data-cat="${cat}" data-text="${text}">${text}</div>`;
+        }).join("");
+
+        card.innerHTML = `
+          <div class="opinion-card-head">
+            <span class="opinion-card-title">${categoryMeta[cat]} 교수의견</span>
+            <span class="opinion-hint">${opinionState[cat].chips.size}개 선택됨</span>
+          </div>
+          <div class="chip-wrap">${chipsHtml}</div>
+          <div class="field">
+            <textarea rows="2" placeholder="${categoryMeta[cat]} 관련 추가 의견 직접 입력"
+              oninput="opinionState['${cat}'].custom = this.value">${opinionState[cat].custom}</textarea>
+          </div>
+        `;
+
+        card.querySelectorAll(".chip").forEach(chip => {
+          chip.addEventListener("click", () => {
+            const c = chip.dataset.cat;
+            const t = chip.dataset.text;
+            if (opinionState[c].chips.has(t)) {
+              opinionState[c].chips.delete(t);
+              chip.classList.remove("selected");
+            } else {
+              opinionState[c].chips.add(t);
+              chip.classList.add("selected");
+            }
+            card.querySelector(".opinion-hint").textContent = `${opinionState[c].chips.size}개 선택됨`;
+            buzz(10);
+          });
+        });
+
         container.appendChild(card);
       });
     }
@@ -760,24 +918,27 @@
         btn.classList.add("active");
         currentFilter = btn.dataset.cat;
         renderItems();
+        renderOpinions();
       });
     });
 
-    document.querySelectorAll(".chip").forEach(chip => {
-      chip.addEventListener("click", () => {
-        chip.classList.toggle("selected");
-        buzz(10);
-      });
-    });
+    function getCombinedOpinion(cat) {
+      const selected = Array.from(opinionState[cat].chips);
+      const custom = opinionState[cat].custom.trim();
+      return [...selected, custom].filter(Boolean).join(" / ");
+    }
 
     function resetForm(askConfirm = true) {
-      if (askConfirm && !confirm("입력한 평가 내용을 모두 초기화할까요?")) return;
+      if (askConfirm && !confirm("입력한 평가 내용과 교수의견을 모두 초기화할까요?")) return;
       evaluationItems.forEach(item => counts[item.id] = 0);
+      categoryOrder.forEach(cat => {
+        opinionState[cat].chips.clear();
+        opinionState[cat].custom = "";
+      });
       document.getElementById("traineeNumber").value = "";
-      document.getElementById("customOpinion").value = "";
-      document.querySelectorAll(".chip.selected").forEach(c => c.classList.remove("selected"));
       updateSummary();
       renderItems();
+      renderOpinions();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -800,16 +961,15 @@
         return;
       }
 
-      const selectedOpinions = Array.from(document.querySelectorAll(".chip.selected")).map(c => c.dataset.text);
-      const customText = document.getElementById("customOpinion").value.trim();
-      const combinedOpinion = [...selectedOpinions, customText].filter(Boolean).join(" / ");
-
       const payload = {
         cohort: cohort,
         traineeNumber: traineeNumber,
         totalPenalty: updateSummary(),
         counts: evaluationItems.map(item => counts[item.id]),
-        opinion: combinedOpinion
+        opinionStart: getCombinedOpinion("start"),
+        opinionDrive: getCombinedOpinion("drive"),
+        opinionStop: getCombinedOpinion("stop"),
+        opinionSafety: getCombinedOpinion("safety")
       };
 
       const btn = document.getElementById("submitBtn");
@@ -834,46 +994,8 @@
     }
 
     renderItems();
+    renderOpinions();
     updateSummary();
   </script>
 </body>
 </html>
-```[cite: 3]
-
----
-
-### 2. Google Apps Script 코드 (`doPost` — 구글 시트에만 붙여넣기)
-
-바뀐 번호(1번 올바른 운전자세, 2번 안전띠 미착용~)에 맞춰 헤더 순서도 수정했습니다. 구글 스프레드시트 **확장 프로그램 > Apps Script**에서 코드를 교체하고 **새 버전으로 배포**하세요.
-
-```javascript
-function doPost(e) {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  const data = JSON.parse(e.postData.contents);
-
-  if (sheet.getLastRow() === 0) {
-    const headers = [
-      "저장일시", "교육기수", "교육생번호", "총감점",
-      "1)올바른운전자세(1회)", "2)안전띠미착용(1회)", "3)주차브레이크", "4)시동관련",
-      "5)변속부적절", "6)제동미숙", "7)안전확인", "8)방향지시등",
-      "9)차로유지미숙", "10)개문발차·개문정차", "11)미정차", "12)문작동방법미흡",
-      "13)정류장원거리·근접정차", "14)주행중후진", "15)연석충돌", "16)일시정지위반",
-      "17)한손핸들조작", "18)중앙선침범", "교수의견/특이사항"
-    ];
-    sheet.appendRow(headers);
-  }
-
-  const row = [
-    new Date(),
-    data.cohort,
-    data.traineeNumber,
-    data.totalPenalty,
-    ...data.counts,
-    data.opinion
-  ];
-  sheet.appendRow(row);
-
-  return ContentService.createTextOutput(JSON.stringify({ status: "success" }))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-```[cite: 3]
