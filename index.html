@@ -6,333 +6,739 @@
   <title>버스 정속주행 관찰평가</title>
   <style>
     :root {
+      --navy: #0f2957;
       --primary: #2563eb;
       --danger: #dc2626;
-      --bg: #f3f4f6;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --success: #16a34a;
+      --bg: #f1f5f9;
       --card: #ffffff;
-      --text: #1f2937;
-      --border: #e5e7eb;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 100px; }
-
-    /* 상단 고정 헤더 */
-    .header {
-      position: sticky; top: 0; z-index: 100;
-      background: #1e3a8a; color: white;
-      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-    }
-    .header h1 { font-size: 1.1rem; font-weight: 700; }
-    .total-badge {
-      background: var(--danger); padding: 6px 12px; border-radius: 20px;
-      font-weight: 700; font-size: 0.95rem;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif;
     }
 
-    .container { max-width: 720px; margin: 0 auto; padding: 12px; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+    }
 
-    /* 평가 대상자 정보 입력 카드 */
+    /* 상단 고정 헤더 + 필터 바 */
+    .sticky-top {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--navy);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(15, 41, 87, 0.25);
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+    }
+
+    .header-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .score-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--danger);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .score-pill.zero {
+      background: #334155;
+    }
+
+    /* 가로 스크롤 카테고리 탭 */
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 0 12px 10px;
+      scrollbar-width: none;
+    }
+    .filter-tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.1);
+      color: #e2e8f0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #fff;
+      color: var(--navy);
+      border-color: #fff;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    /* 기본 정보 카드 */
     .card {
-      background: var(--card); border-radius: 12px; padding: 16px;
-      margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
     }
-    .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 12px; color: #1e3a8a; border-bottom: 2px solid var(--bg); padding-bottom: 6px; }
-    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .input-group label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: #4b5563; }
-    .input-group input, .input-group textarea {
-      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem;
+
+    .section-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .field input, .field textarea {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #f8fafc;
+      outline: none;
+    }
+
+    .field input:focus, .field textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
     }
 
     /* 평가 항목 리스트 */
-    .item-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 0; border-bottom: 1px solid var(--border);
-      transition: background 0.2s;
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .item-row:last-child { border-bottom: none; }
-    .item-row.violated { background: #fef2f2; margin: 0 -16px; padding: 12px 16px; }
 
-    .item-info { flex: 1; padding-right: 12px; }
-    .item-name { font-size: 0.95rem; font-weight: 600; line-height: 1.35; }
-    .item-point { display: inline-block; font-size: 0.78rem; color: #6b7280; background: #e5e7eb; padding: 2px 6px; border-radius: 4px; margin-top: 4px; }
-    .violated .item-point { background: #fecaca; color: var(--danger); font-weight: 700; }
-
-    /* 카운터 버튼 UI */
-    .counter-controls { display: flex; align-items: center; gap: 8px; }
-    .btn-cnt {
-      width: 40px; height: 40px; border-radius: 8px; border: none;
-      font-size: 1.3rem; font-weight: 700; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      touch-action: manipulation;
+    .item-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.15s, background 0.15s;
+      user-select: none;
     }
-    .btn-minus { background: #e5e7eb; color: #374151; }
-    .btn-plus { background: var(--primary); color: white; }
-    .btn-plus:active { transform: scale(0.94); background: #1d4ed8; }
-    .cnt-val { width: 28px; text-align: center; font-size: 1.1rem; font-weight: 700; }
 
-    /* 교수의견 표준 칩 */
-    .chip-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .item-card.violated {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+
+    .item-left {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .item-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .item-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .item-card.violated .item-num {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .item-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .item-badge.p5 {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .item-badge.once {
+      background: #ede9fe;
+      color: #6d28d9;
+    }
+
+    .item-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text);
+      word-break: keep-all;
+    }
+
+    .item-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.25;
+      word-break: keep-all;
+    }
+
+    /* 카운터 버튼 */
+    .counter-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .cnt-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: none;
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .cnt-minus {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .cnt-plus {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .cnt-plus:active {
+      transform: scale(0.92);
+    }
+
+    .cnt-val {
+      min-width: 24px;
+      text-align: center;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .violated .cnt-val {
+      color: var(--danger);
+    }
+
+    /* 1회 체크 토글 버튼 */
+    .toggle-btn {
+      flex-shrink: 0;
+      min-width: 78px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .toggle-btn.on {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    .empty-msg {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      background: #fff;
+      border-radius: 12px;
+      border: 1px dashed #cbd5e1;
+    }
+
+    /* 교수의견 칩 */
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
     .chip {
-      padding: 8px 12px; border-radius: 20px; border: 1px solid #d1d5db;
-      background: #f9fafb; font-size: 0.85rem; cursor: pointer; user-select: none;
+      padding: 8px 11px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .chip.selected { background: #dbeafe; border-color: var(--primary); color: #1e40af; font-weight: 600; }
+
+    .chip.selected {
+      background: #dbeafe;
+      border-color: var(--primary);
+      color: #1e40af;
+    }
 
     /* 하단 고정 저장 바 */
     .bottom-bar {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: white; padding: 12px 16px;
-      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
-      display: flex; justify-content: center; gap: 10px;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+      gap: 8px;
     }
-    .btn-action {
-      flex: 1; max-width: 340px; padding: 14px; border: none; border-radius: 10px;
-      font-size: 1rem; font-weight: 700; cursor: pointer;
+
+    .bar-inner {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      gap: 8px;
     }
-    .btn-reset { background: #e5e7eb; color: #374151; max-width: 100px; }
-    .btn-submit { background: #16a34a; color: white; }
-    .btn-submit:disabled { background: #9ca3af; cursor: not-allowed; }
+
+    .btn-reset {
+      width: 82px;
+      height: 48px;
+      border: none;
+      border-radius: 12px;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-submit {
+      flex: 1;
+      height: 48px;
+      border: none;
+      border-radius: 12px;
+      background: var(--success);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-submit:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    /* 토스트 알림 */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 200;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
 
-  <div class="header">
-    <h1>버스 정속주행 관찰평가</h1>
-    <div class="total-badge" id="totalScoreDisplay">총 감점: 0점</div>
+  <!-- 상단 고정 영역 -->
+  <div class="sticky-top">
+    <div class="header-row">
+      <div class="header-title">버스 정속주행 관찰평가</div>
+      <div class="score-pill zero" id="totalBadge">
+        <span id="totalCountText">0건</span> · <span id="totalScoreText">0점</span>
+      </div>
+    </div>
+    <div class="filter-tabs" id="filterTabs">
+      <button class="tab-btn active" data-cat="all">전체 (18)</button>
+      <button class="tab-btn" data-cat="violated" id="violatedTab">위반만 (0)</button>
+      <button class="tab-btn" data-cat="start">출발·기본</button>
+      <button class="tab-btn" data-cat="drive">주행·조작</button>
+      <button class="tab-btn" data-cat="stop">정류장·문</button>
+      <button class="tab-btn" data-cat="safety">중대안전</button>
+    </div>
   </div>
 
   <div class="container">
-    <!-- 기본 정보 -->
+    <!-- 교육생 정보 입력 (기수 / 번호만) -->
     <div class="card">
-      <div class="card-title">평가 정보</div>
+      <div class="section-title">
+        <span>교육생 정보</span>
+        <span style="font-weight:500;">평가일시는 저장 시 자동 기록</span>
+      </div>
       <div class="info-grid">
-        <div class="input-group">
-          <label>평가 일시</label>
-          <input type="date" id="evalDate">
+        <div class="field">
+          <label for="cohort">교육기수</label>
+          <input type="text" id="cohort" inputmode="numeric" placeholder="예: 15">
         </div>
-        <div class="input-group">
-          <label>대상자 성명 (또는 번호)</label>
-          <input type="text" id="studentName" placeholder="예: 홍길동 (101)">
-        </div>
-        <div class="input-group">
-          <label>차량 번호</label>
-          <input type="text" id="busNumber" placeholder="예: 70가 1234">
-        </div>
-        <div class="input-group">
-          <label>평가 교수명</label>
-          <input type="text" id="evaluator" placeholder="교수명 입력">
+        <div class="field">
+          <label for="traineeNumber">교육생 번호</label>
+          <input type="text" id="traineeNumber" inputmode="numeric" placeholder="예: 12">
         </div>
       </div>
     </div>
 
-    <!-- 19개 정속주행 평가 항목 -->
-    <div class="card">
-      <div class="card-title">정속주행 평가 항목 (위반 시 + 버튼 터치)</div>
-      <div id="itemsContainer"></div>
-    </div>
+    <!-- 평가 항목 영역 -->
+    <div class="items-list" id="itemsContainer"></div>
 
-    <!-- 교수의견 / 기타특이사항 -->
-    <div class="card">
-      <div class="card-title">교수의견 / 기타특이사항</div>
-      <div class="input-group" style="margin-bottom:8px;">
-        <label>표준 의견 선택 (중복 선택 가능)</label>
+    <!-- 교수의견 / 특이사항 -->
+    <div class="card" style="margin-top: 12px;">
+      <div class="section-title">
+        <span>교수의견 / 기타특이사항</span>
+        <span>중복 선택 가능</span>
       </div>
-      <div class="chip-group" id="opinionChips">
+      <div class="chip-wrap" id="opinionChips">
         <div class="chip" data-text="전반적으로 양호함">전반적으로 양호함</div>
-        <div class="chip" data-text="급출발/급제동 습관 개선 필요">급출발/급제동 개선 필요</div>
-        <div class="chip" data-text="정류장 정차 및 개문/폐문 절차 숙지 필요">정류장 정차 절차 숙지</div>
+        <div class="chip" data-text="정류장 정차 및 개문/폐문 절차 숙지 필요">정류장·문 절차 숙지</div>
         <div class="chip" data-text="교차로 및 사각지대 시선처리 보완 필요">시선처리 보완 필요</div>
-        <div class="chip" data-text="차로 유지 및 핸들 조작 안정화 필요">차로 유지 보완 필요</div>
+        <div class="chip" data-text="차로 유지 및 핸들 조작 안정화 필요">차로유지·핸들 보완</div>
+        <div class="chip" data-text="변속 및 제동 조작 연습 필요">변속·제동 연습 필요</div>
         <div class="chip" data-text="반복 연습 및 재평가 권장">재평가 권장</div>
       </div>
-      <div class="input-group">
-        <label>직접 입력 (추가 특이사항)</label>
-        <textarea id="customOpinion" rows="3" placeholder="특별한 사항이 있다면 직접 입력하세요."></textarea>
+      <div class="field">
+        <label for="customOpinion">직접 입력</label>
+        <textarea id="customOpinion" rows="2" placeholder="특별한 사항이 있다면 입력하세요."></textarea>
       </div>
     </div>
   </div>
 
-  <!-- 하단 버튼 -->
+  <!-- 하단 고정 바 -->
   <div class="bottom-bar">
-    <button class="btn-action btn-reset" onclick="resetForm()">초기화</button>
-    <button class="btn-action btn-submit" id="submitBtn" onclick="submitData()">구글 시트에 저장</button>
+    <div class="bar-inner">
+      <button class="btn-reset" onclick="resetForm()">초기화</button>
+      <button class="btn-submit" id="submitBtn" onclick="submitData()">구글 시트에 저장</button>
+    </div>
   </div>
 
+  <div class="toast" id="toast"></div>
+
   <script>
-    // ★★★ 여기에 발급받은 Google Apps Script 웹 앱 URL을 붙여넣으세요 ★★★
+    // ★★★ Google Apps Script 웹 앱 URL을 아래에 입력하세요 ★★★
     const GOOGLE_SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL";
 
-    // 이미지 속 19개 항목 및 감점/회
+    // 변경된 18개 평가 항목 (4, 8, 10번 삭제 / 11번 3개 분리 / 올바른 운전자세·안전띠 1회 체크)
     const evaluationItems = [
-      { id: 1, name: "1) 주차브레이크 사용 부적절(미사용, 미해제 등)", point: 2 },
-      { id: 2, name: "2) 올바른 운전자세", point: 2 },
-      { id: 3, name: "3) 시동관련(꺼짐, 시동불가)", point: 2 },
-      { id: 4, name: "4) 급출발, 급제동, 급가속, 속도위반, 난폭운전", point: 5 },
-      { id: 5, name: "5) 변속부적절(진동, 저속, 높은 엔진회전수, 반클러치 등)", point: 2 },
-      { id: 6, name: "6) 제동미숙(차량밀림, 클러치먼저, 중립주행, 제동충격 등)", point: 2 },
-      { id: 7, name: "7) 안전확인(시선처리, 주변 안전거리, 트래픽콘 충돌 등)", point: 2 },
-      { id: 8, name: "8) 시간초과(초과 5초 당)", point: 1 },
-      { id: 9, name: "9) 주행 중 후진(후진기어 체결)", point: 5 },
-      { id: 10, name: "10) 안내방송 미이행", point: 2 },
-      { id: 11, name: "11) 개문발차, 개문정차, 미정차, 전·중문 중 하나만 사용", point: 5 },
-      { id: 12, name: "12) 정류장 원거리 / 근접 정차(정차 라인 내 주차)", point: 1 },
-      { id: 13, name: "13) 방향지시등 사용 부적절(미사용, 미해제, 늦게 켬, 빨리 끔 등)", point: 2 },
-      { id: 14, name: "14) 차로유지 미숙(잦은 좌우조향, 직진 중 차선침범 등)", point: 2 },
-      { id: 15, name: "15) 연석 충돌", point: 5 },
-      { id: 16, name: "16) 일시정지위반", point: 2 },
-      { id: 17, name: "17) 안전띠 미착용(늦게 착용)", point: 5 },
-      { id: 18, name: "18) 한 손 핸들 조작", point: 5 },
-      { id: 19, name: "19) 중앙선 침범", point: 5 }
+      { id: 1, title: "주차브레이크 사용 부적절", sub: "미사용, 미해제 등", point: 2, type: "count", cat: "start" },
+      { id: 2, title: "올바른 운전자세", sub: "1회 체크 항목", point: 2, type: "once", cat: "start" },
+      { id: 3, title: "시동관련", sub: "꺼짐, 시동불가", point: 2, type: "count", cat: "start" },
+      { id: 4, title: "변속부적절", sub: "진동, 저속, 높은 엔진회전수, 반클러치 등", point: 2, type: "count", cat: "drive" },
+      { id: 5, title: "제동미숙", sub: "차량밀림, 클러치먼저, 중립주행, 제동충격 등", point: 2, type: "count", cat: "drive" },
+      { id: 6, title: "안전확인", sub: "시선처리, 주변 안전거리, 트래픽콘 충돌 등", point: 2, type: "count", cat: "drive" },
+      { id: 7, title: "주행 중 후진", sub: "후진기어 체결", point: 5, type: "count", cat: "safety" },
+      { id: 8, title: "개문발차, 개문정차", sub: "문 열린 상태로 출발·정차", point: 5, type: "count", cat: "stop" },
+      { id: 9, title: "미정차", sub: "정류장 미정차", point: 5, type: "count", cat: "stop" },
+      { id: 10, title: "문 작동 방법 미흡", sub: "전·중문 중 하나만 사용", point: 5, type: "count", cat: "stop" },
+      { id: 11, title: "정류장 원거리 / 근접 정차", sub: "정차 라인 내 주차", point: 1, type: "count", cat: "stop" },
+      { id: 12, title: "방향지시등 사용 부적절", sub: "미사용, 미해제, 늦게 켬, 빨리 끔 등", point: 2, type: "count", cat: "drive" },
+      { id: 13, title: "차로유지 미숙", sub: "잦은 좌우조향, 직진 중 차선침범 등", point: 2, type: "count", cat: "drive" },
+      { id: 14, title: "연석 충돌", sub: "타이어·차체 연석 접촉", point: 5, type: "count", cat: "safety" },
+      { id: 15, title: "일시정지위반", sub: "일시정지 구역 미준수", point: 2, type: "count", cat: "safety" },
+      { id: 16, title: "안전띠 미착용", sub: "늦게 착용 포함 (1회 체크 항목)", point: 5, type: "once", cat: "start" },
+      { id: 17, title: "한 손 핸들 조작", sub: "주행 중 한 손 조향", point: 5, type: "count", cat: "safety" },
+      { id: 18, title: "중앙선 침범", sub: "중앙선 접촉·월선", point: 5, type: "count", cat: "safety" }
     ];
 
-    // 상태 관리
     const counts = {};
     evaluationItems.forEach(item => counts[item.id] = 0);
+    let currentFilter = "all";
 
-    // 초기 날짜 설정
-    document.getElementById('evalDate').valueAsDate = new Date();
+    function buzz(ms = 18) {
+      if (navigator.vibrate) navigator.vibrate(ms);
+    }
 
-    // 항목 UI 렌더링
-    const container = document.getElementById('itemsContainer');
-    evaluationItems.forEach(item => {
-      const row = document.createElement('div');
-      row.className = 'item-row';
-      row.id = `row-${item.id}`;
-      row.innerHTML = `
-        <div class="item-info">
-          <div class="item-name">${item.name}</div>
-          <span class="item-point">-${item.point}점 / 회</span>
-        </div>
-        <div class="counter-controls">
-          <button class="btn-cnt btn-minus" onclick="changeCount(${item.id}, -1)">-</button>
-          <span class="cnt-val" id="cnt-${item.id}">0</span>
-          <button class="btn-cnt btn-plus" onclick="changeCount(${item.id}, 1)">+</button>
-        </div>
-      `;
-      container.appendChild(row);
-    });
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1800);
+    }
 
-    // 카운트 변경 함수
+    function renderItems() {
+      const container = document.getElementById("itemsContainer");
+      container.innerHTML = "";
+
+      const filtered = evaluationItems.filter(item => {
+        if (currentFilter === "all") return true;
+        if (currentFilter === "violated") return counts[item.id] > 0;
+        return item.cat === currentFilter;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-msg">해당 조건의 위반 항목이 없습니다.</div>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const val = counts[item.id];
+        const card = document.createElement("div");
+        card.className = `item-card ${val > 0 ? "violated" : ""}`;
+        card.id = `card-${item.id}`;
+
+        const badgeClass = item.point >= 5 ? "item-badge p5" : "item-badge";
+        const onceBadge = item.type === "once" ? `<span class="item-badge once">1회 체크</span>` : "";
+
+        const controlHtml = item.type === "once"
+          ? `<button class="toggle-btn ${val > 0 ? "on" : ""}" onclick="toggleOnce(${item.id})">${val > 0 ? "위반 체크됨" : "체크"}</button>`
+          : `<div class="counter-box">
+               <button class="cnt-btn cnt-minus" onclick="changeCount(${item.id}, -1)">-</button>
+               <span class="cnt-val">${val}</span>
+               <button class="cnt-btn cnt-plus" onclick="changeCount(${item.id}, 1)">+</button>
+             </div>`;
+
+        const leftClickAttr = item.type === "once"
+          ? `onclick="toggleOnce(${item.id})"`
+          : `onclick="changeCount(${item.id}, 1)"`;
+
+        card.innerHTML = `
+          <div class="item-left" ${leftClickAttr}>
+            <div class="item-header">
+              <span class="item-num">${item.id}</span>
+              <span class="${badgeClass}">-${item.point}점${item.type === "count" ? "/회" : ""}</span>
+              ${onceBadge}
+            </div>
+            <div class="item-title">${item.title}</div>
+            <div class="item-sub">${item.sub}</div>
+          </div>
+          ${controlHtml}
+        `;
+        container.appendChild(card);
+      });
+    }
+
     function changeCount(id, delta) {
       const next = counts[id] + delta;
       if (next < 0) return;
       counts[id] = next;
-      document.getElementById(`cnt-${id}`).textContent = next;
-      document.getElementById(`row-${id}`).classList.toggle('violated', next > 0);
-      updateTotal();
+      buzz(delta > 0 ? 18 : 10);
+      updateSummary();
+      renderItems();
     }
 
-    // 총 감점 계산
-    function updateTotal() {
-      const total = evaluationItems.reduce((sum, item) => sum + (counts[item.id] * item.point), 0);
-      document.getElementById('totalScoreDisplay').textContent = `총 감점: ${total}점`;
-      return total;
+    function toggleOnce(id) {
+      counts[id] = counts[id] === 1 ? 0 : 1;
+      buzz(22);
+      updateSummary();
+      renderItems();
     }
 
-    // 표준 교수의견 칩 토글
-    document.querySelectorAll('.chip').forEach(chip => {
-      chip.addEventListener('click', () => chip.classList.toggle('selected'));
+    function updateSummary() {
+      let totalScore = 0;
+      let violatedTypes = 0;
+      evaluationItems.forEach(item => {
+        if (counts[item.id] > 0) {
+          violatedTypes += 1;
+          totalScore += counts[item.id] * item.point;
+        }
+      });
+
+      document.getElementById("totalCountText").textContent = `${violatedTypes}항목`;
+      document.getElementById("totalScoreText").textContent = `${totalScore}점`;
+      document.getElementById("totalBadge").classList.toggle("zero", totalScore === 0);
+      document.getElementById("violatedTab").textContent = `위반만 (${violatedTypes})`;
+      return totalScore;
+    }
+
+    // 필터 탭 이벤트
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.cat;
+        renderItems();
+      });
     });
 
-    // 초기화
-    function resetForm() {
-      if (!confirm("모든 입력 내용을 초기화할까요?")) return;
-      evaluationItems.forEach(item => {
-        counts[item.id] = 0;
-        document.getElementById(`cnt-${item.id}`).textContent = 0;
-        document.getElementById(`row-${item.id}`).classList.remove('violated');
+    // 교수의견 칩 토글
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        chip.classList.toggle("selected");
+        buzz(10);
       });
-      document.getElementById('studentName').value = '';
-      document.getElementById('customOpinion').value = '';
-      document.querySelectorAll('.chip.selected').forEach(c => c.classList.remove('selected'));
-      updateTotal();
+    });
+
+    function resetForm(askConfirm = true) {
+      if (askConfirm && !confirm("입력한 평가 내용을 모두 초기화할까요?")) return;
+      evaluationItems.forEach(item => counts[item.id] = 0);
+      document.getElementById("traineeNumber").value = "";
+      document.getElementById("customOpinion").value = "";
+      document.querySelectorAll(".chip.selected").forEach(c => c.classList.remove("selected"));
+      updateSummary();
+      renderItems();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // 구글 스프레드시트 전송
     async function submitData() {
-      const studentName = document.getElementById('studentName').value.trim();
-      if (!studentName) {
-        alert("대상자 성명(또는 번호)을 입력해주세요.");
-        document.getElementById('studentName').focus();
+      const cohort = document.getElementById("cohort").value.trim();
+      const traineeNumber = document.getElementById("traineeNumber").value.trim();
+
+      if (!cohort) {
+        alert("교육기수를 입력해주세요.");
+        document.getElementById("cohort").focus();
         return;
       }
-
+      if (!traineeNumber) {
+        alert("교육생 번호를 입력해주세요.");
+        document.getElementById("traineeNumber").focus();
+        return;
+      }
       if (GOOGLE_SCRIPT_URL === "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL") {
-        alert("먼저 GOOGLE_SCRIPT_URL에 구글 앱스 스크립트 주소를 설정해주세요.");
+        alert("코드 상단의 GOOGLE_SCRIPT_URL에 웹 앱 URL을 설정해주세요.");
         return;
       }
 
-      const selectedOpinions = Array.from(document.querySelectorAll('.chip.selected')).map(c => c.dataset.text);
-      const customText = document.getElementById('customOpinion').value.trim();
+      const selectedOpinions = Array.from(document.querySelectorAll(".chip.selected")).map(c => c.dataset.text);
+      const customText = document.getElementById("customOpinion").value.trim();
       const combinedOpinion = [...selectedOpinions, customText].filter(Boolean).join(" / ");
 
       const payload = {
-        evalDate: document.getElementById('evalDate').value,
-        studentName: studentName,
-        busNumber: document.getElementById('busNumber').value.trim(),
-        evaluator: document.getElementById('evaluator').value.trim(),
-        totalPenalty: updateTotal(),
-        opinion: combinedOpinion,
-        counts: evaluationItems.map(item => counts[item.id]) // 1~19번 횟수 배열
+        cohort: cohort,
+        traineeNumber: traineeNumber,
+        totalPenalty: updateSummary(),
+        counts: evaluationItems.map(item => counts[item.id]),
+        opinion: combinedOpinion
       };
 
-      const btn = document.getElementById('submitBtn');
+      const btn = document.getElementById("submitBtn");
       btn.disabled = true;
       btn.textContent = "저장 중...";
 
       try {
         await fetch(GOOGLE_SCRIPT_URL, {
-          method: 'POST',
-          mode: 'no-cors', // GitHub Pages -> GAS CORS 우회
-          headers: { 'Content-Type': 'text/plain' },
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain" },
           body: JSON.stringify(payload)
         });
-        alert("구글 스프레드시트에 성공적으로 저장되었습니다!");
-        resetForm();
+        showToast("구글 시트에 저장되었습니다!");
+        resetForm(false); // 연속 평가를 위해 교육기수는 유지하고 번호·항목만 초기화
       } catch (err) {
-        alert("저장 중 오류가 발생했습니다: " + err.message);
+        alert("저장 오류: " + err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = "구글 시트에 저장";
       }
     }
+
+    renderItems();
+    updateSummary();
   </script>
 </body>
 </html>
-```[cite: 1]
+```[cite: 3]
 
 ---
 
-### 2. 구글 스프레드시트 연동 코드 (Google Apps Script)
+### 2. 수정된 Google Apps Script 코드 (`doPost`)
 
-1. 새 **구글 스프레드시트**를 만들고 상단 메뉴에서 **확장 프로그램 > Apps Script**를 엽니다.
-2. 기존 코드를 지우고 아래 코드를 붙여넣은 뒤 저장합니다.
+항목 개수와 입력 필드가 바뀌었으므로 스프레드시트 Apps Script 코드도 아래 내용으로 교체한 뒤 **새 버전으로 배포**(배포 > 배포 관리 > 연필 아이콘 > 버전: **새 버전** > 배포)해주세요.
 
 ```javascript
 function doPost(e) {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
   const data = JSON.parse(e.postData.contents);
 
-  // 시트가 비어있으면 헤더 행 자동 생성
   if (sheet.getLastRow() === 0) {
     const headers = [
-      "저장시간", "평가일자", "대상자", "차량번호", "평가교수", "총감점",
-      "1)주차브레이크", "2)운전자세", "3)시동관련", "4)급출발/급제동", "5)변속부적절",
-      "6)제동미숙", "7)안전확인", "8)시간초과", "9)주행중후진", "10)안내방송",
-      "11)개문발차/정차", "12)정류장정차", "13)방향지시등", "14)차로유지", "15)연석충돌",
-      "16)일시정지", "17)안전띠", "18)한손핸들", "19)중앙선침범", "교수의견/특이사항"
+      "저장일시", "교육기수", "교육생번호", "총감점",
+      "1)주차브레이크", "2)올바른운전자세(1회)", "3)시동관련", "4)변속부적절",
+      "5)제동미숙", "6)안전확인", "7)주행중후진", "8)개문발차·개문정차",
+      "9)미정차", "10)문작동방법미흡", "11)정류장원거리·근접정차", "12)방향지시등",
+      "13)차로유지미숙", "14)연석충돌", "15)일시정지위반", "16)안전띠미착용(1회)",
+      "17)한손핸들조작", "18)중앙선침범", "교수의견/특이사항"
     ];
     sheet.appendRow(headers);
   }
 
-  // 데이터 행 추가
   const row = [
     new Date(),
-    data.evalDate,
-    data.studentName,
-    data.busNumber,
-    data.evaluator,
+    data.cohort,
+    data.traineeNumber,
     data.totalPenalty,
     ...data.counts,
     data.opinion
@@ -342,9 +748,6 @@ function doPost(e) {
   return ContentService.createTextOutput(JSON.stringify({ status: "success" }))
     .setMimeType(ContentService.MimeType.JSON);
 }
-```[cite: 1]
+```[cite: 3]
 
-3. 우측 상단 **배포 > 새 배포**를 클릭합니다.
-   * 유형 선택: **웹 앱**
-   * 액세스 권한이 있는 사용자: **모든 사용자** (필수)
-4. 배포 후 생성되는 **웹 앱 URL**을 복사하여 위 `index.html`의 `YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL` 자리에 붙여넣으면 연동이 완료됩니다.
+※ 참고: 기존에 이미 시트에 헤더 행이 만들어져 있다면 **1행(헤더)**을 삭제하거나 **새 시트 탭**에서 테스트해야 새 항목 열이 정확히 맞춰집니다. 연속으로 여러 교육생을 평가할 때 편하도록 저장 후 **교육기수는 유지되고 교육생 번호와 체크 항목만 초기화**되게 설정해 두었습니다.
